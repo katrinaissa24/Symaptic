@@ -1,6 +1,6 @@
 # Symaptic
+**Let your thoughts branch out.**
 
-```
           ⢀⣤⣤⣤⡀
           ⣾⣿⣿⣿⣷
           ⠈⠻⣿⡟⠁
@@ -15,8 +15,6 @@
          ⣠⣾⣿⣷⡄    ⠉⠛⠉
          ⢿⣿⣿⣿⡏
           ⠉⠋⠉
-```
 
-# symaptic
 
-**Let your thoughts branch out.**
+
