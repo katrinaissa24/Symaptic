@@ -1,0 +1,7 @@
+.panel { position: absolute; inset: 92px 0 104px; overflow-y: auto; background: var(--ink); color: var(--white); border-radius: 32px; margin: 0 28px; padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 20px; }
+.timer { font-family: var(--head); font-weight: 700; font-size: clamp(96px, 15vw, 208px); line-height: 0.85; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; background: linear-gradient(90deg, #ebcb62, #e69e62 30%, #d86971 60%, #bc8cdb); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0.06em 0.05em; }
+.line { margin: 0; max-width: 460px; text-align: center; font-size: 19px; }
+.chips { width: 100%; max-width: 860px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.chips li { min-width: 0; color: var(--ink); border-radius: 12px; padding: 10px 16px; font-weight: 500; overflow-wrap: anywhere; }
+.put { flex: none; margin-top: 8px; border: 0; min-height: 52px; padding: 0 28px; border-radius: 14px; background: var(--white); color: var(--ink); font-weight: 600; }
+.panel :focus-visible { outline-color: #fff; }

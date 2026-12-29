@@ -1,0 +1,24 @@
+.dock { position: absolute; z-index: 7; left: 0; right: 0; bottom: 24px; padding: 0 20px; display: flex; justify-content: center; pointer-events: none; }
+.panel { width: 100%; max-width: 580px; box-sizing: border-box; padding: 20px; border-radius: 16px; background: var(--white); box-shadow: 0 0 0 1px #e0d9e2, 0 18px 50px rgba(41, 34, 50, 0.16); pointer-events: auto; outline: none; }
+.bars { height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.bars i { width: 4px; border-radius: 2px; background: var(--ink); transform: scaleY(0.35); }
+@media (prefers-reduced-motion: reduce) { .bars { display: none; } }
+.time { margin: 10px 0 0; text-align: center; color: var(--quiet); font-weight: 500; font-variant-numeric: tabular-nums; }
+.say { margin: 8px 0 18px; min-height: 50px; font-size: 18px; line-height: 1.45; text-align: center; color: var(--quiet); }
+.say.told { color: var(--ink); }
+.above { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 12px; font-weight: 600; }
+.again { padding: 4px 0; border: 0; background: transparent; font-size: 15px; font-weight: 400; color: var(--quiet); text-decoration: underline; text-underline-offset: 3px; }
+.text { display: block; width: 100%; box-sizing: border-box; margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--field); border-radius: 10px; resize: none; background: var(--white); color: var(--ink); font: inherit; line-height: 1.45; }
+.text:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.wait { min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font-weight: 500; }
+.dots { display: flex; gap: 8px; }
+.dots i { width: 11px; height: 11px; border-radius: 6px; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.places { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--soft); }
+.places button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; font-size: 16px; font-weight: 500; }
+.places button[aria-pressed='true'] { background: var(--white); }
+.acts { display: flex; gap: 6px; margin-left: auto; }
+.cancel { min-height: 46px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; font-weight: 500; color: var(--quiet); }
+.go { min-height: 46px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--ink); color: var(--white); font-weight: 600; }
+.go:disabled { opacity: 0.45; cursor: default; }
+.keyed { margin: 0 0 12px; font-weight: 600; }

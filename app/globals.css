@@ -1,0 +1,53 @@
+:root {
+  --paper: #fbf9f6;
+  --ink: #292232;
+  --quiet: #655d70;
+  --line: #ddd7de;
+  --soft: #efeaf0;
+  --hover: #f3eff4;
+  --white: #ffffff;
+  --field: #cfc7d2;
+  --focus: #7795d7;
+  --body: var(--geist), var(--arabic), sans-serif;
+  --head: var(--bricolage), var(--arabic), sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+input, textarea { color: inherit; }
+input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Shared movement. These are global because CSS Modules rename keyframes. */
+.a-pop { animation: pop 0.24s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.a-roll { animation: roll 0.42s cubic-bezier(0.2, 1.25, 0.35, 1); }
+.a-ring { animation: ring 0.22s ease-out; }
+.a-plus { animation: pop 0.3s cubic-bezier(0.2, 1.7, 0.4, 1); }
+.a-hop { animation: hop 0.5s ease-in-out infinite alternate; }
+@keyframes pop { from { transform: scale(0.86); opacity: 0; } }
+@keyframes roll { from { transform: scale(0.25) rotate(-150deg); opacity: 0; } }
+@keyframes ring { from { inset: 0; opacity: 0; } }
+@keyframes hop { from { transform: translateY(5px); } to { transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

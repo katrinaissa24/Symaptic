@@ -1,0 +1,13 @@
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-family: var(--head);
+  font-weight: 800;
+  font-size: 25px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+}
+a.wordmark:hover { opacity: 0.75; }
