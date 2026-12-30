@@ -8,4 +8,6 @@ export const board: { current: BoardHandle | null } = { current: null };
 export type Arrival = { wait: number; from?: Point };
 export const arrivals = new Map<string, Arrival>();
 
-export const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Asked on every frame, so the query is made once. It keeps itself up to date.
+const reduced = typeof matchMedia === 'undefined' ? null : matchMedia('(prefers-reduced-motion: reduce)');
+export const calm = () => !!reduced?.matches;

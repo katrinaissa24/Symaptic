@@ -9,7 +9,7 @@ test('landing', async ({ page }) => {
   await page.goto('/');
   await page.waitForTimeout(4500);
   await page.screenshot({ path: dir + '/01.png' });
-  for (const t of ['Sprint', 'Idea', 'Burst']) { await page.getByRole('button', { name: t }).click(); await page.waitForTimeout(2500); await page.screenshot({ path: `${dir}/01-${t}.png` }); }
+  for (const t of ['Sprint', 'List', 'Idea', 'Burst']) { await page.waitForTimeout(6600); await page.screenshot({ path: `${dir}/01-${t}.png` }); }
 });
 test('app', async ({ page }) => {
   await saveKey(page);

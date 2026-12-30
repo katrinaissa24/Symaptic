@@ -6,6 +6,7 @@ test('works in this browser, with no errors and a strict security policy', async
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const home = await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Contribute to the repository.' })).toHaveAttribute('href', 'https://github.com/katrinaissa24/Symaptic');
   const policy = home!.headers()['content-security-policy'];
   expect(policy).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic';/);
   await page.waitForTimeout(300);

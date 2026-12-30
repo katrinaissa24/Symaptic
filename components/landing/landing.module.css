@@ -11,8 +11,7 @@
 .words p { margin: 24px 0 32px; max-width: 420px; font-size: 20px; color: var(--quiet); text-wrap: pretty; }
 .start { display: flex; align-items: center; min-height: 54px; box-sizing: border-box; padding: 0 26px; border-radius: 12px; background: var(--ink); color: var(--white); font-weight: 600; text-decoration: none; pointer-events: auto; }
 .start:focus-visible { outline-color: var(--ink) !important; }
-.tabs { display: flex; gap: 20px; max-width: 100%; margin-top: 36px; overflow-x: auto; font-size: 16px; pointer-events: auto; scrollbar-width: none; }
-.tabs button { border: 0; flex: none; border-bottom: 3px solid transparent; background: transparent; min-height: 44px; padding: 0 2px; color: var(--quiet); font-weight: 600; }
-.tabs button[aria-pressed='true'] { color: var(--ink); }
-.tabs button:focus-visible { outline-offset: -3px; }
-@media (max-width: 899px) { .words { justify-content: flex-end; padding-bottom: 36px; } }
+.credits { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 0 20px 20px; text-align: center; font-size: 15px; color: var(--quiet); pointer-events: none; }
+.credits a { pointer-events: auto; text-underline-offset: 3px; }
+.credits a:hover { color: var(--ink); }
+@media (max-width: 899px) { .words { justify-content: flex-end; padding-bottom: 84px; } }

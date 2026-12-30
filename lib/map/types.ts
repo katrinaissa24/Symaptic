@@ -30,7 +30,7 @@ export type MapFile = {
   createdAt: string;
   updatedAt: string;
   items: Item[];
-  sprint: { quick: Quick[]; left: number };
+  sprint: { quick: Quick[]; left: number; total?: number }; // total is the length the person chose, if any
 };
 
 export const MAX_TEXT = 90;

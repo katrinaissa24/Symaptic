@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { BoardView } from '@/components/board/BoardView';
 import { ListView } from '@/components/list/ListView';
@@ -13,6 +13,7 @@ import { closeNotes, closeWheel, hideToast, itemsOf, leaveSoon, loadFiles, openF
 import { useSettings } from '@/lib/store/settings';
 import { cancelVoice, setNavigator, speak, useVoice } from '@/lib/voice/flow';
 import css from './frame.module.css';
+import { go, swap } from './go';
 import { InputBar } from './InputBar';
 
 const VIEWS: [View, string][] = [['map', 'Map'], ['sprint', 'Sprint'], ['list', 'List']];
@@ -35,8 +36,9 @@ function Toast() {
   );
 }
 
-export function FileScreen({ id, first }: { id: string; first: View }) {
-  const router = useRouter();
+export function FileScreen({ id }: { id: string }) {
+  const asked = useSearchParams().get('view');
+  const [first] = useState<View>(asked === 'sprint' || asked === 'list' ? asked : 'map');
   const open = useApp((s) => s.openId === id);
   const view = useApp((s) => s.view);
   const voiceOn = useVoice((s) => !!s.voice);
@@ -49,13 +51,12 @@ export function FileScreen({ id, first }: { id: string; first: View }) {
     let here = true;
     void startFonts();
     useSettings.getState().load();
-    setNavigator((path) => router.replace(path));
-    const asked = new URLSearchParams(location.search).get('view');
+    setNavigator(swap);
     void loadFiles().then(() => {
-      if (here && !openFile(id, asked === 'sprint' || asked === 'list' ? asked : first)) router.replace('/files');
+      if (here && !openFile(id, first)) swap('/files');
     });
     return () => { here = false; leaveSoon(id); };
-  }, [id, first, router]);
+  }, [id, first]);
 
   // The address follows the view without adding a history step, so Back always leaves the file.
   useEffect(() => {
@@ -92,7 +93,7 @@ export function FileScreen({ id, first }: { id: string; first: View }) {
     <div className={css.frame}>
       <header className={css.top}>
         <div className={css.side}>
-          <button type="button" className={css.back} onClick={() => router.push('/files')}><Stroke d="M12.5 4L6.5 10L12.5 16" size={20} width={2.6} />Your files</button>
+          <button type="button" className={css.back} onClick={() => go('/files')}><Stroke d="M12.5 4L6.5 10L12.5 16" size={20} width={2.6} />Your files</button>
         </div>
         <div role="group" aria-label="Way of working" className={css.tabs}>
           {VIEWS.map(([v, label]) => <button key={v} type="button" aria-pressed={open ? v === view : v === first} onClick={() => setView(v)}>{label}</button>)}

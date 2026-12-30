@@ -89,8 +89,8 @@ export function WheelMenu({ engine }: { engine: BoardEngine }) {
 
   const place = { left: wheel.x, top: wheel.y };
   const quiet = (e: React.SyntheticEvent) => e.stopPropagation();
-  const hub = (inset: number, label: string, glyph: string, look: React.CSSProperties, go: () => void, frost = false) => (
-    <button type="button" role="menuitem" className={frost ? css.hub + ' ' + css.frost : css.hub} aria-label={label} title={label} onClick={go} style={{ inset, ...look }}><Stroke d={glyph} size={20} width={2} /></button>
+  const hub = (inset: number, label: string, glyph: string, look: React.CSSProperties, go: () => void) => (
+    <button type="button" role="menuitem" className={css.hub} aria-label={label} title={label} onClick={go} style={{ inset, ...look }}><Stroke d={glyph} size={20} width={2} /></button>
   );
   const ring = mode === 'color' || mode === 'grid' ? null : RINGS[mode];
   const step = ring ? (Math.PI * 2) / ring.names.length : 0;
@@ -113,11 +113,11 @@ export function WheelMenu({ engine }: { engine: BoardEngine }) {
             );
           })}
           {mode === 'color' && SWATCHES.map(({ hex, clip }) => (
-            <button key={hex} type="button" role="menuitem" aria-label={hex} title={hex} className={css.swatch} style={{ background: hex + 'DB', clipPath: clip }} onClick={() => id && restyle(id, { color: hex }, { wheel: null, focus: { id } })} />
+            <button key={hex} type="button" role="menuitem" aria-label={hex} title={hex} className={css.swatch} style={{ background: hex + 'F2', clipPath: clip }} onClick={() => id && restyle(id, { color: hex }, { wheel: null, focus: { id } })} />
           ))}
           {mode === 'menu' && hub(100, 'Close', 'M10 10', { background: 'transparent', color: 'transparent' }, closeWheel)}
           {mode === 'board' && hub(124, 'Close', 'M5 5L15 15M15 5L5 15', { background: 'rgba(255,255,255,0.7)' }, closeWheel)}
-          {(mode === 'shape' || mode === 'branch') && hub(101, 'Back', BACK, { background: 'rgba(255,255,255,0.55)' }, () => setWheel('menu'), true)}
+          {(mode === 'shape' || mode === 'branch') && hub(101, 'Back', BACK, { background: 'rgba(255,255,255,0.92)' }, () => setWheel('menu'))}
           {mode === 'color' && hub(106, 'More colours and hex code', 'M10 4V16M4 10H16', { background: now, color: over(now) }, () => setWheel('grid'))}
         </div>
       )}

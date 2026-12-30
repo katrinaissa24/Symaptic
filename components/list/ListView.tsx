@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { EditField } from '@/components/ui/EditField';
 import { thoughtKey, useThoughtFocus } from '@/components/ui/keys';
 import { tone } from '@/lib/map/colour';
@@ -9,7 +9,7 @@ import css from './list.module.css';
 
 const SIZE = [30, 19, 17], DOT = [0, 12, 7];
 
-export function ListView() {
+export const ListView = memo(function ListView() {
   const items = useApp(itemsOf);
   const sel = useApp((s) => s.sel);
   const editing = useApp((s) => s.editing);
@@ -43,4 +43,4 @@ export function ListView() {
       </div>
     </div>
   );
-}
+});

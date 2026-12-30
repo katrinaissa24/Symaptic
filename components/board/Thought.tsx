@@ -35,7 +35,9 @@ export const Thought = memo(function Thought({ engine, item: n, box: b, tone, se
       onPointerDown={(e) => { e.stopPropagation(); if (!editing) engine.grab(e, { type: 'node', id: n.id, all: isMain(n) }); }}
       onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); wheelOn(engine, n.id); }}
     >
-      <svg width={b.w} height={b.h} aria-hidden="true" style={{ filter: bare ? 'none' : b.d === 0 ? 'drop-shadow(0 6px 14px rgba(41,34,50,0.18))' : 'drop-shadow(0 1px 2px rgba(41,34,50,0.07))' }}>
+      <svg width={b.w} height={b.h} aria-hidden="true" style={{ filter: bare || b.d ? 'none' : 'drop-shadow(0 6px 14px rgba(41,34,50,0.18))' }}>
+        {/* A filter on every thought makes a big map slow, so the small ones get a plain shape as their shadow. */}
+        {!bare && b.d > 0 && <path d={outline(b.shape, b.w, b.h)} transform="translate(0 1.5)" fill="rgba(41,34,50,0.06)" />}
         <path
           d={outline(b.shape, b.w, b.h)} strokeLinejoin="round" strokeWidth={b.shape === 'Underline' ? 2 : 1.25}
           fill={bare ? 'none' : b.d === 0 ? tone : b.d === 1 ? mix(tone, 0.17) : '#FFFFFF'}

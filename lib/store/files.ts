@@ -45,6 +45,8 @@ const set = useApp.setState;
 export const openFileOf = (s: State) => s.files.find((f) => f.id === s.openId);
 export const itemsOf = (s: State) => openFileOf(s)?.items ?? EMPTY;
 export const quickOf = (s: State) => openFileOf(s)?.sprint.quick ?? NO_QUICK;
+/** How long a sprint in the open file lasts. */
+export const sprintLength = (s: State) => openFileOf(s)?.sprint.total ?? SPRINT_SECONDS;
 export const items = () => itemsOf(get());
 
 const isUntouched = (f: MapFile) => f.items.length === 1 && f.items[0].text === 'Untitled' && !f.sprint.quick.length;
@@ -395,6 +397,13 @@ function pauseClock() {
   if (endAt !== null) stopClock(leftNow(endAt));
 }
 
+/** A new length for the sprint. A clock that is running carries on from the new time. */
+export function setClock(seconds: number) {
+  const s = get();
+  const file = openFileOf(s);
+  if (file) change({ sprint: { ...file.sprint, left: seconds, total: seconds } }, { left: seconds, ...(s.endAt !== null && { endAt: Date.now() + seconds * 1000 }) });
+}
+
 export function addQuick(texts: string[], typed: boolean) {
   const file = openFileOf(get());
   if (!file || !texts.length) return;
@@ -404,20 +413,21 @@ export function addQuick(texts: string[], typed: boolean) {
   added(quick.map((q) => q.id));
   const s = get();
   if (!typed || s.endAt !== null) return;
-  const left = s.left || SPRINT_SECONDS;
+  const left = s.left || sprintLength(s);
   set({ left, endAt: Date.now() + left * 1000 });
   clearInterval(ticking);
   ticking = setInterval(tick, 250);
 }
 
 export function putSprintOnMap() {
-  const quick = quickOf(get());
-  if (!quick.length) return;
+  const file = openFileOf(get());
+  if (!file?.sprint.quick.length) return;
+  const { quick } = file.sprint, left = sprintLength(get());
   commitEdit();
   clearInterval(ticking);
   const out = edits.sprintToMap(items(), quick);
   change(
-    { items: out.items, sprint: { quick: [], left: SPRINT_SECONDS } },
-    { left: SPRINT_SECONDS, endAt: null, view: 'map', sel: out.hub.id, wheel: null, notes: null },
+    { items: out.items, sprint: { ...file.sprint, quick: [], left } },
+    { left, endAt: null, view: 'map', sel: out.hub.id, wheel: null, notes: null },
   );
 }

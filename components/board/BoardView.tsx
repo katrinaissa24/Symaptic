@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CROSS, Stroke } from '@/components/ui/Stroke';
 import { useThoughtFocus } from '@/components/ui/keys';
 import { board } from '@/lib/board/bridge';
@@ -24,7 +24,8 @@ function makeEngine(): BoardEngine {
   return engine;
 }
 
-export function BoardView() {
+/** memo, so typing in the input bar does not go through every thought. */
+export const BoardView = memo(function BoardView() {
   const items = useApp(itemsOf);
   const ghosts = useApp((s) => s.ghosts);
   const sel = useApp((s) => s.sel);
@@ -103,4 +104,4 @@ export function BoardView() {
       </div>
     </>
   );
-}
+});

@@ -1,11 +1,9 @@
 // The landing page's dots. They swirl in a circle, then gather into each shape.
 // The numbers are tuned by hand and come straight from the prototype. Do not round them.
-import { calm } from '@/lib/board/bridge';
 
-export const SHAPES = ['Map', 'Sprint', 'List', 'Idea', 'Bloom', 'Burst'] as const;
+const SHAPES = ['Map', 'Sprint', 'List', 'Idea', 'Burst'] as const;
 // teal, lime, yellow, red, orange, blue, lilac, sky, pink, violet, green, copper, then ink
 const C = ['#69C6B1', '#94C255', '#EBCB62', '#D86971', '#E69E62', '#7795D7', '#BC8CDB', '#6AB1D5', '#E085AE', '#967CDF', '#70B57F', '#D38855', '#292232'];
-export const RULES = [6, 4, 3, 2, 8, 0].map((i) => C[i]);
 const RGB = C.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
 const closest = (a: number, b: number, c: number) => {
   let best = 0, far = 1e9;
@@ -33,13 +31,13 @@ export class Dots {
   private ro: ResizeObserver;
   private mq = matchMedia('(prefers-reduced-motion: reduce)');
 
-  constructor(private cv: HTMLCanvasElement, private head: string, private onShape: (at: number) => void) {
+  constructor(private cv: HTMLCanvasElement, private head: string) {
     this.g = cv.getContext('2d')!;
     const { rnd } = this;
     this.dots = Array.from({ length: N }, () => ({ u: rnd(), v: rnd(), ph: rnd() * 6.3, sp: 0.4 + rnd() * 0.8, k: 0.045 + rnd() * 0.06, x: null, y: 0, tx: 0, ty: 0, c: 0, free: false }));
     this.size();
     this.settle();
-    this.ro = new ResizeObserver(() => { this.size(); this.settle(); });
+    this.ro = new ResizeObserver(() => { if (this.size()) this.settle(); });
     this.ro.observe(cv);
     this.mq.addEventListener('change', this.run);
     document.addEventListener('visibilitychange', this.run);
@@ -56,7 +54,7 @@ export class Dots {
   /** The headline font arrived, so "3:00" can be drawn in it. */
   redraw() { this.shape(); this.settle(); }
   point(e: { clientX: number; clientY: number } | null) {
-    if (!e || calm()) { this.ptr = null; return; }
+    if (!e || this.mq.matches) { this.ptr = null; return; }
     const r = this.cv.getBoundingClientRect(), k = this.W / (r.width || this.W);
     this.ptr = { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k };
   }
@@ -64,23 +62,24 @@ export class Dots {
     this.clock = clock;
     this.at = at;
     this.shape();
-    this.onShape(at);
-    if (calm()) this.settle();
   }
 
+  /** False if nothing changed, as when the observer first reports. */
   private size() {
-    const el = this.cv, d = Math.min(2, window.devicePixelRatio || 1);
-    this.W = el.clientWidth || 1440;
-    this.H = el.clientHeight || 900;
+    const el = this.cv, d = Math.min(2, window.devicePixelRatio || 1), W = el.clientWidth || 1440, H = el.clientHeight || 900;
+    if (W === this.W && H === this.H && el.width === Math.floor(W * d)) return false;
+    this.W = W;
+    this.H = H;
     el.width = this.W * d;
     el.height = this.H * d;
     this.g.setTransform(d, 0, 0, d, 0, 0);
     this.shape();
+    return true;
   }
 
   private shape() {
     const { W, H } = this, at = SHAPES[this.at], wide = W >= 900, full = wide ? Math.min(W * 0.5, H * 0.92) : W * 0.9;
-    const w = full * (({ Idea: 1.12, Bloom: 1.2, Burst: 1.18 } as Record<string, number>)[at] || 0.88), h = w * 0.72;
+    const w = full * (({ Idea: 1.12, Burst: 1.18 } as Record<string, number>)[at] || 0.88), h = w * 0.72;
     const mx = wide ? W * 0.97 - full / 2 : W / 2, my = wide ? H * 0.53 : Math.max(76 + full * 0.36, H * 0.255), ox = mx - w / 2, oy = my - h / 2;
     this.hub = [mx, my];
     this.R = wide ? Math.min(full * 0.56, H * 0.45) : Math.min(W * 0.47, H * 0.2);
@@ -127,9 +126,6 @@ export class Dots {
       q.beginPath(); q.moveTo(178, 206); q.lineTo(322, 206); q.lineTo(288, 268); q.lineTo(212, 268); q.fill();
       line(4, 11, 226, 262, 226, 176); line(4, 11, 274, 262, 274, 176); line(4, 11, 226, 176, 250, 200); line(4, 11, 250, 200, 274, 176);
       box(250, 285, 82, 16, 5); box(250, 307, 82, 16, 7); box(250, 330, 50, 18, 0);
-    } else if (at === 'Bloom') {
-      [2, 4, 11, 3, 8, 6, 9, 5, 7, 0, 10, 1].forEach((k, i) => { q.save(); q.translate(250, 180); q.rotate((i / 12) * Math.PI * 2); q.fillStyle = C[k]; q.beginPath(); q.ellipse(0, -112, 24, 58, 0, 0, 6.3); q.fill(); q.restore(); });
-      disc(250, 180, 38, 12);
     } else {
       const arms = ARMS.map(([a, len, m, k]) => [250 + Math.cos((a * Math.PI) / 180) * len * 2.9, 180 + Math.sin((a * Math.PI) / 180) * len * 2.9, m * 2.9, k]);
       arms.forEach(([x, y, , k]) => line(k, 21, 250, 180, x, y));
@@ -150,14 +146,13 @@ export class Dots {
   private pose(d: Dot, t: number) {
     const [mx, my] = this.hub, at = SHAPES[this.at];
     let x = d.tx, y = d.ty;
-    if (at === 'Bloom') { const a = t * 0.16, dx = x - mx, dy = y - my; x = mx + dx * Math.cos(a) - dy * Math.sin(a); y = my + dx * Math.sin(a) + dy * Math.cos(a); }
     if (at === 'Idea' || at === 'Burst') { const z = 1 + (at === 'Idea' ? Math.sin(t * 2.2) * 0.022 : Math.sin(t * 2.4 + Math.atan2(y - my, x - mx) * 3) * 0.04); x = mx + (x - mx) * z; y = my + (y - my) * z; }
     return [x + Math.sin(t * d.sp * 2 + d.ph) * 0.7, y + Math.cos(t * d.sp * 2 + d.ph) * 0.7];
   }
 
   private run = () => {
     cancelAnimationFrame(this.raf);
-    if (calm()) { this.ptr = null; this.settle(); return; }
+    if (this.mq.matches) { this.ptr = null; this.settle(); return; }
     if (document.hidden) return;
     let last = 0;
     const loop = (ms: number) => {

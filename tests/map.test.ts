@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { clock, readClock } from '@/lib/map/clock';
 import { HUES, INK, style, tone } from '@/lib/map/colour';
 import { when } from '@/lib/map/dates';
 import * as edits from '@/lib/map/edits';
@@ -12,6 +13,12 @@ import { big, sample } from '@/lib/test/samples';
 import { overlaps, sound } from './helpers';
 
 const loose = (id: string, x: number, y: number): Item => ({ id, parent: null, free: true, text: id, x, y });
+
+it('reads a typed time, and shows it back', () => {
+  expect(['5', '2:30', ':45', '0:05', '99:59', ' 3 '].map(readClock)).toEqual([300, 150, 45, 5, 5999, 180]);
+  expect(['', ':', '0', '0:00', '2:75', '1:5', '100', 'abc'].map(readClock)).toEqual(Array(8).fill(null));
+  expect([300, 150, 5].map(clock)).toEqual(['5:00', '2:30', '0:05']);
+});
 
 describe('layout', () => {
   it('arranges without overlaps and keeps the chosen thought in place', () => {

@@ -56,12 +56,15 @@ export class BoardEngine implements BoardHandle {
   private wantFit = false;
   private pinch = 1;
   private layerCss = '';
+  private gliding = false;
+  private row = { el: null as HTMLCanvasElement | null, key: '' };
 
   constructor(private hands: Hands) {}
 
   attach(stage: HTMLElement, ink: HTMLCanvasElement, layer: HTMLElement) {
     this.dom = { stage, ink, layer, g: ink.getContext('2d')! };
     this.layerCss = '';
+    this.gliding = false;
     this.resize();
     this.fit(true);
     stage.addEventListener('wheel', this.onWheel, { passive: false });
@@ -272,7 +275,7 @@ export class BoardEngine implements BoardHandle {
     this.fresh = false;
 
     const layerCss = `translate(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px) scale(${v.z.toFixed(4)})`;
-    if (layerCss !== this.layerCss) this.dom.layer.style.transform = this.layerCss = layerCss;
+    if (layerCss !== this.layerCss) { this.dom.layer.style.transform = this.layerCss = layerCss; this.glide(true); }
     this.paint(this.dom.g, dt, still);
     if (this.sagging) busy = true;
     const at = sel && this.live.get(sel);
@@ -283,8 +286,15 @@ export class BoardEngine implements BoardHandle {
     if (this.linkEl && this.linkMid) this.linkEl.style.transform = `translate(${this.linkMid[0]}px, ${this.linkMid[1]}px)`;
     this.quiet = busy ? 0 : this.quiet + 1;
     if (this.quiet < 4) this.raf = requestAnimationFrame(this.frame);
-    else this.raf = this.last = 0;
+    else { this.raf = this.last = 0; this.glide(false); }
   };
+
+  /** While the view moves, the browser slides one finished picture of the thoughts. At rest it draws them sharp again. */
+  private glide(on: boolean) {
+    if (on === this.gliding || !this.dom) return;
+    this.gliding = on;
+    this.dom.layer.style.willChange = on ? 'transform' : '';
+  }
 
   /** The first time a thought is drawn. It grows out of its parent, or from where it was dropped. */
   private arrive({ item: n }: Node, still: boolean): Live {
@@ -345,6 +355,22 @@ export class BoardEngine implements BoardHandle {
     g.stroke();
   }
 
+  /** One line of the background dots, drawn once per zoom level and then stamped down the board. */
+  private dotRow(step: number, r: number) {
+    const { row, dpr: d, W } = this, key = [step, r, d, W].join(), el = (row.el ??= document.createElement('canvas'));
+    if (row.key === key) return el;
+    row.key = key;
+    el.width = Math.ceil((W + step * 2) * d);
+    el.height = Math.ceil(4 * d);
+    const g = el.getContext('2d')!;
+    g.scale(d, d);
+    g.fillStyle = 'rgba(180, 169, 186, 0.62)';
+    g.beginPath();
+    for (let x = step; x < W + step * 2; x += step) { g.moveTo(x + r, 2); g.arc(x, 2, r, 0, TAU); }
+    g.fill();
+    return el;
+  }
+
   private paint(g: CanvasRenderingContext2D, dt: number, still: boolean) {
     const { view: v, dpr: d } = this, { scene, link } = this.shown;
     this.sagging = false;
@@ -353,10 +379,8 @@ export class BoardEngine implements BoardHandle {
     let step = 22 * v.z;
     while (step < 13) step *= 2;
     const r = clamp(1.1 * v.z, 0.8, 1.6);
-    g.fillStyle = 'rgba(180, 169, 186, 0.62)';
-    g.beginPath();
-    for (let x = ((v.x % step) + step) % step; x < this.W; x += step) for (let y = ((v.y % step) + step) % step; y < this.H; y += step) { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); }
-    g.fill();
+    const row = this.dotRow(step, r), left = (((v.x % step) + step) % step) - step;
+    for (let y = ((v.y % step) + step) % step; y < this.H; y += step) g.drawImage(row, left, y - 2, row.width / d, row.height / d);
     g.translate(v.x, v.y);
     g.scale(v.z, v.z);
     g.lineCap = 'round';

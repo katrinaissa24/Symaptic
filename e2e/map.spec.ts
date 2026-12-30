@@ -177,7 +177,7 @@ test('every item on the thought wheel', async ({ page }) => {
 
 test('every shape', async ({ page }) => {
   await build(page, 'Party', SMALL);
-  const path = dots(page, 'Food').locator('path').first(), before = await path.getAttribute('d');
+  const path = dots(page, 'Food').locator('path').last(), before = await path.getAttribute('d');
   for (const shape of ['Square', 'Pill', 'Ellipse', 'Hexagon', 'Diamond', 'Underline', 'Text only', 'Rounded']) {
     await open(page, 'Food');
     await wheel(page, 'Shape').click();
@@ -201,7 +201,7 @@ test('every branch style', async ({ page }) => {
 
 test('colour, tidy and delete on the wheel', async ({ page }) => {
   await build(page, 'Party', SMALL);
-  const path = dots(page, 'Food').locator('path').first();
+  const path = dots(page, 'Food').locator('path').last();
   await open(page, 'Food');
   await wheel(page, 'Color').click();
   await expect(slice(page, '#C35544')).toBeFocused();
@@ -229,7 +229,7 @@ test('colour, tidy and delete on the wheel', async ({ page }) => {
 
 test('the full colour grid is one undo step', async ({ page }) => {
   await build(page, 'Party', SMALL);
-  const path = dots(page, 'Food').locator('path').first();
+  const path = dots(page, 'Food').locator('path').last();
   await open(page, 'Food');
   await wheel(page, 'Color').click();
   await slice(page, 'More colours and hex code').click();
@@ -254,7 +254,7 @@ test('every item on the board wheel', async ({ page }) => {
     expect(near(await spot(page, 'My ' + kind), { x, y })).toBe(true);
   }
   await expect(page.getByText('Right-click anywhere for more')).toHaveCount(0);
-  await expect(dots(page, 'My Text').locator('path').first()).toHaveAttribute('fill', 'none');
+  await expect(dots(page, 'My Text').locator('path').last()).toHaveAttribute('fill', 'none');
   await drag(page, await spot(page, 'My Text'), { x: 1100, y: 260 });
   await page.mouse.click(300, 600, { button: 'right' });
   await wheel(page, 'Tidy all').click();
@@ -333,6 +333,61 @@ test('sprint and list share the same thoughts', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Your files' })).toBeVisible();
 });
 
+test('a selected thought has one outline, and Tab still shows where you are', async ({ page }) => {
+  await newMap(page, 'Party');
+  const outline = (name: string) => thought(page, name).evaluate((b) => getComputedStyle(b).outlineStyle);
+  await add(page, 'Food');
+  for (const view of ['Map', 'List']) {
+    await page.getByRole('button', { name: view, exact: true }).click();
+    await thought(page, 'Party').dblclick();
+    await page.keyboard.press('Enter');
+    await expect(thought(page, 'Party')).toBeFocused();
+    expect(await outline('Party')).toBe('none');
+    await page.keyboard.press('Tab');
+    await expect(thought(page, 'Food')).toBeFocused();
+    expect(await outline('Food')).toBe('solid');
+  }
+});
+
+test('click the timer to set how long a sprint is', async ({ page }) => {
+  await newMap(page, 'Party');
+  await page.getByRole('button', { name: 'Sprint', exact: true }).click();
+  const timer = page.getByRole('timer'), field = page.getByLabel('Minutes and seconds');
+  const type = async (text: string, key: string) => { await timer.getByRole('button').click(); await expect(field).toBeFocused(); await page.keyboard.type(text); await page.keyboard.press(key); };
+  await type('5', 'Enter');
+  await expect(timer).toHaveText('5:00');
+  await expect(timer.getByRole('button')).toBeFocused();
+  await type('9:00', 'Escape');
+  await expect(timer).toHaveText('5:00');
+  await type('0', 'Enter'); // not a length, so nothing changes
+  await expect(timer).toHaveText('5:00');
+  await add(page, 'Lights');
+  await expect(timer).toHaveText('4:58', { timeout: 4000 });
+  await type('1:30', 'Tab'); // the clock carries on from the new time
+  await expect(timer).toHaveText('1:28', { timeout: 4000 });
+  await page.getByRole('button', { name: 'Put these on the map' }).click();
+  await page.getByRole('button', { name: 'Sprint', exact: true }).click();
+  await expect(timer).toHaveText('1:30');
+  await page.reload();
+  await expect(timer).toHaveText('1:30');
+});
+
+test('opening and leaving a file never waits for the server', async ({ page, context }) => {
+  await newMap(page, 'Party');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Your files' }).click();
+  await expect(page).toHaveTitle('Your files · Symaptic');
+  await page.getByRole('button', { name: /Party/ }).click();
+  await expect(thought(page, 'Party')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Your files' })).toBeVisible();
+  await page.goForward();
+  await expect(thought(page, 'Party')).toBeVisible();
+  await context.setOffline(false);
+  await page.reload();
+  await expect(thought(page, 'Party')).toBeVisible();
+});
+
 test('reduced motion puts everything straight in place', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await newMap(page, 'Still');
@@ -347,9 +402,6 @@ test('reduced motion puts everything straight in place', async ({ page }) => {
   const first = await shot();
   await page.waitForTimeout(700);
   expect((await shot()).equals(first)).toBe(true);
-  await page.getByRole('button', { name: 'Bloom' }).click();
-  await expect(page.getByRole('button', { name: 'Bloom' })).toHaveAttribute('aria-pressed', 'true');
-  expect((await shot()).equals(first)).toBe(false);
 });
 
 test('dragging does not make React render', async ({ page }) => {

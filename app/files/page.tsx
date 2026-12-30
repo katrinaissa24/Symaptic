@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { FilesScreen } from '@/components/files/FilesScreen';
 
 export const metadata: Metadata = { title: 'Your files · Symaptic' };
-export default function Page() { return <FilesScreen />; }
+// The screen is in the layout, so it can change without a trip to the server.
+export default function Page() { return null; }

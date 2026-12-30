@@ -199,4 +199,24 @@ describe('sprint clock', () => {
     vi.advanceTimersByTime(10_000);
     expect(get().left).toBe(140);
   });
+  it('takes a new length, running or not, and keeps it for later rounds', async () => {
+    app.setClock(300);
+    expect(get()).toMatchObject({ left: 300, endAt: null });
+    app.addThought('a');
+    vi.advanceTimersByTime(10_000);
+    expect(get().left).toBe(290);
+    app.setClock(60);
+    vi.advanceTimersByTime(10_000);
+    expect(get().left).toBe(50);
+    vi.advanceTimersByTime(51_000);
+    expect(get()).toMatchObject({ left: 0, endAt: null });
+    app.addThought('b');
+    expect(get().left).toBe(60);
+    app.putSprintOnMap();
+    expect(get()).toMatchObject({ left: 60, endAt: null });
+    app.leaveFile(id);
+    await reload();
+    app.openFile(id, 'sprint');
+    expect(get().left).toBe(60);
+  });
 });
