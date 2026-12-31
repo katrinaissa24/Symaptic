@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Bricolage_Grotesque, Geist, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { connection } from 'next/server';
+import { Analytics } from '@vercel/analytics/next';
 import { LeaveGuard } from '@/components/ui/LeaveGuard';
 import './globals.css';
 
@@ -21,7 +22,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   await connection();
   return (
     <html lang="en" className={`${geist.variable} ${bricolage.variable} ${arabic.variable}`}>
-      <body>{children}<LeaveGuard /></body>
+      <body>
+        {children}
+        <LeaveGuard />
+        <Analytics />
+      </body>
     </html>
   );
 }
